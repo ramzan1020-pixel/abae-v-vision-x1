@@ -1,1 +1,75 @@
 
+ 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAEV VISION X1</title>
+<style>
+body {
+ background:#06121b;
+ color:#36d9ff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:20px;
+}
+video {
+ width:100%;
+ border:1px solid #36d9ff;
+ border-radius:15px;
+}
+button {
+ background:#102b3b;
+ color:#36d9ff;
+ border:1px solid #36d9ff;
+ border-radius:12px;
+ padding:16px;
+ margin:6px;
+ font-size:16px;
+}
+</style>
+</head>
+<body>
+<h1>A.R.I.S.</h1>
+<p>ABAEV VISION X1</p>
+<video id="camera" autoplay playsinline muted></video>
+<p id="status">Система готова</p>
+<button onclick="speak('Здравствуйте, сэр. АРИС активирован.')">
+Активировать АРИС
+</button>
+<button onclick="startCamera()">Включить камеру</button>
+<button onclick="stopCamera()">Выключить камеру</button>
+<button onclick="speak('Текущее время '+new Date().toLocaleTimeString('ru-RU'))">
+Узнать время
+</button>
+<script>
+let stream;
+function speak(message) {
+ document.getElementById('status').textContent=message;
+ if ('speechSynthesis' in window) {
+  let voice=new SpeechSynthesisUtterance(message);
+  voice.lang='ru-RU';
+  speechSynthesis.speak(voice);
+ }
+}
+async function startCamera() {
+ try {
+  stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:'environment'},
+   audio:false
+  });
+  document.getElementById('camera').srcObject=stream;
+  speak('Камера активирована');
+ } catch(e) {
+  speak('Камера недоступна. Проверьте разрешения.');
+ }
+}
+function stopCamera() {
+ if(stream) stream.getTracks().forEach(t=>t.stop());
+ document.getElementById('camera').srcObject=null;
+ speak('Камера отключена');
+}
+</script>
+</body>
+</html>
